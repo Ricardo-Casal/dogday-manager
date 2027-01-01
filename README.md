@@ -15,7 +15,7 @@ A dog daycare management system built with **Laravel 13**, **Vue 3**, **Inertia.
 - PHP 8.3 / Laravel 13
 - Vue 3 + Inertia.js
 - Tailwind CSS
-- MySQL
+- PostgreSQL (hosted on Supabase)
 - Vite
 
 ---
@@ -25,7 +25,7 @@ A dog daycare management system built with **Laravel 13**, **Vue 3**, **Inertia.
 - PHP >= 8.3
 - Composer
 - Node.js >= 18
-- MySQL
+- A [Supabase](https://supabase.com) project, or a local PostgreSQL
 
 ---
 
@@ -57,21 +57,32 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Then edit `.env` and set your database credentials:
+### 5. Connect to Supabase
 
-```env
-DB_DATABASE=dogday_manager
-DB_USERNAME=your_db_user
-DB_PASSWORD=your_db_password
-```
-
-### 5. Create the database
-
-In MySQL, create the database:
+In the Supabase SQL Editor, create the schema the app uses:
 
 ```sql
-CREATE DATABASE dogday_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+create schema if not exists laravel;
 ```
+
+The app does not use `public`, because Supabase exposes that schema through its Data API. Do not add `laravel` to the exposed schemas.
+
+Then open **Connect > Session pooler** in Supabase and copy the values into `.env`:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-region.pooler.supabase.com
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=postgres.your-project-ref
+DB_PASSWORD=your_database_password
+DB_SCHEMA=laravel
+DB_SSLMODE=require
+```
+
+Use the session pooler (port 5432): the direct connection needs IPv6, and the transaction pooler (port 6543) does not support prepared statements.
+
+For a local PostgreSQL, use your own host and credentials and set `DB_SSLMODE=prefer`.
 
 ### 6. Run migrations
 

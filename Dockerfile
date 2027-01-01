@@ -2,8 +2,8 @@ FROM php:8.4-cli
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
-    git curl zip unzip libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev \
-    && docker-php-ext-install pdo pdo_mysql mbstring xml ctype fileinfo zip bcmath opcache \
+    git curl zip unzip libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libpq-dev \
+    && docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring xml ctype fileinfo zip bcmath opcache \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer

@@ -8,6 +8,7 @@ use App\Models\Owner;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,11 +25,11 @@ class UserController extends Controller
             ->with('owner.dogs')
             ->when($search, function ($q) use ($search) {
                 $q->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%")
+                    $q->whereLike('name', "%{$search}%")
+                      ->orWhereLike('email', "%{$search}%")
                       ->orWhereHas('owner', function ($q) use ($search) {
-                          $q->where('phone', 'like', "%{$search}%")
-                            ->orWhereHas('dogs', fn($q) => $q->where('name', 'like', "%{$search}%"));
+                          $q->whereLike('phone', "%{$search}%")
+                            ->orWhereHas('dogs', fn($q) => $q->whereLike('name', "%{$search}%"));
                       });
                 });
             }, function ($q) {
@@ -52,6 +53,8 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['email' => Str::lower($request->string('email'))]);
+
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|max:255|unique:users',
