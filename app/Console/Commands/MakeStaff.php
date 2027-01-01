@@ -14,7 +14,7 @@ class MakeStaff extends Command
 {
     public function handle(): void
     {
-        $email = $this->argument('email');
+        $email = mb_strtolower($this->argument('email'));
         $user = User::where('email', $email)->first();
 
         if (!$user) {
